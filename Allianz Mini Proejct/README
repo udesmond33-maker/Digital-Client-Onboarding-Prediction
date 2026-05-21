@@ -1,0 +1,173 @@
+# Predicting Digital Client Onboarding Success in Financial Services
+
+**Author:** Chukwuka Desmond Ugboaja  
+
+---
+
+## Business Problem
+
+Digital onboarding drop-off is a direct revenue problem for financial institutions. Every client who starts but does not complete onboarding represents acquisition spend that generates zero return.
+
+**Core question:** Which client segments are most likely to complete digital financial product onboarding — and what factors predict success?
+
+---
+
+## Why This Project
+
+This project was built with digital investment management distribution in mind. The macroeconomic variables in the dataset — Euribor rate, employment levels, consumer confidence — make the findings applicable beyond retail banking to insurance products and investment management digital client acquisition platforms.
+
+---
+
+## Dataset
+
+**UCI Bank Marketing Dataset** — `bank-additional-full.csv`
+
+- 41,188 client records
+- 20 features including client demographics, contact history, and macroeconomic indicators
+- Target variable: whether the client completed digital financial product onboarding (binary)
+- Source: [UCI Machine Learning Repository](https://archive.ics.uci.edu/dataset/222/bank+marketing)
+
+> Note: The dataset is not included in this repository due to file size. Download `bank-additional-full.csv` from the link above and place it in the root folder before running the notebook.
+
+---
+
+## Project Structure
+
+```
+digital-onboarding-analytics/
+│
+├── Onboarding_prediction_Analysis_Complete.ipynb   # Main notebook
+├── README.md                                        # This file
+├── requirements.txt                                 # Python dependencies
+└── visuals/
+    ├── chart_completion_by_job.png
+    ├── chart_euribor_environment.png
+    ├── chart_contact_channel.png
+    └── chart_ml_results.png
+```
+
+---
+
+## Notebook Structure
+
+| Section | Content |
+|---|---|
+| 1 | Setup & Data Loading |
+| 2 | Data Quality & Cleaning |
+| 3 | SQL Business Insights |
+| 4 | Visualisation of Key Findings |
+| 5 | Feature Engineering |
+| 6 | Machine Learning Model |
+| 7 | Recommendations |
+
+---
+
+## Methodology
+
+### Data Cleaning
+- Removed duplicate rows
+- Dropped the `default` column (20.9% unknown values, only 3 'yes' responses — not predictive)
+- Identified and flagged unknown values across categorical columns
+
+### SQL Analysis
+Dataset loaded into SQLite to answer structured business questions at the data layer — simulating production environments where financial data lives in relational databases, not CSV files.
+
+Key queries covered:
+- Completion rate by job type and education level
+- Impact of Euribor rate environment on onboarding completion
+- Contact channel effectiveness and call duration analysis
+- Prior campaign outcome as a predictor
+
+### Feature Engineering
+11 new features created from raw variables:
+
+| Feature | Description |
+|---|---|
+| `age_group` | Client segmented into age bands |
+| `long_call` | Flag: call duration over 5 minutes |
+| `prev_success` | Flag: prior campaign was successful |
+| `contacted_multiple` | Flag: contacted more than once |
+| `never_contacted` | Flag: no prior contact recorded |
+| `has_housing` | Flag: client has housing loan |
+| `has_loan` | Flag: client has personal loan |
+| `low_rate_env` | Flag: Euribor below 2% |
+| `high_employment` | Flag: employment above 5,100 |
+| `positive_economy` | Flag: consumer confidence above -40 |
+
+### Machine Learning Models
+
+Two classifiers trained and compared:
+
+**Model 1 — Logistic Regression** (interpretable baseline)
+- `class_weight='balanced'` to handle 11% completion rate class imbalance
+- Provides directional insight into each predictor
+
+**Model 2 — Random Forest** (primary model)
+- 150 decision trees, `class_weight='balanced'`, `max_depth=12`
+- Higher accuracy and provides feature importance rankings
+
+---
+
+## Key Results
+
+| Model | AUC-ROC |
+|---|---|
+| Logistic Regression | ~0.74 |
+| **Random Forest** | **~0.90** |
+
+> **Note on AUC:** The high AUC is partly influenced by `duration` (call duration), which is only known after a call ends. In a production deployment, this feature would be excluded and the model would focus purely on pre-contact predictors — macroeconomic variables, client profile, and prior engagement history.
+
+---
+
+## Key Findings
+
+**1. Macroeconomic environment is the strongest predictor**
+Clients contacted during low Euribor rate environments are significantly more likely to complete onboarding. Timing digital campaigns to favourable rate cycles is a high-value distribution strategy.
+
+**2. Prior engagement predicts completion at 3–4x the rate of cold contacts**
+CRM segmentation by prior engagement history enables more efficient digital distribution by prioritising warm leads.
+
+**3. Call duration is a leading behavioural indicator**
+Calls exceeding 5 minutes show substantially higher completion rates — supporting longer-form digital onboarding journeys with engagement checkpoints.
+
+**4. Mobile channel outperforms landline**
+Cellular contact consistently outperforms telephone — pointing to the value of mobile-first digital onboarding strategies.
+
+**5. Model is applicable beyond one institution**
+Macroeconomic variables make the model applicable across retail banking, insurance products, and investment management digital client acquisition platforms.
+
+---
+
+## How To Run
+
+**Install dependencies:**
+```bash
+pip install -r requirements.txt
+```
+
+**Run the notebook:**
+```bash
+jupyter notebook Onboarding_prediction_Analysis_Complete.ipynb
+```
+
+---
+
+## Requirements
+
+```
+pandas
+numpy
+matplotlib
+seaborn
+scikit-learn
+jupyter
+```
+
+---
+
+## Author
+
+**Chukwuka Desmond Ugboaja**  
+Senior Business Analyst & Agile Master  
+[linkedin.com/in/desmond-ugboaja-4346911b](https://linkedin.com/in/desmond-ugboaja-4346911b)  
+udesmond33@gmail.com
